@@ -1,0 +1,9 @@
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit;margin:0}
+button{padding:0;background:none;border:0}
+p,h1,h2,h3,ul{margin:0;padding:0}
+hr{margin:0;border:0}
+img,svg,canvas{display:block}
+[hidden]{display:none!important}
+fieldset{min-width:0;margin:0;padding:0;border:0}
