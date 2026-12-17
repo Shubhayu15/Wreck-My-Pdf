@@ -8,6 +8,7 @@ const I={
 add:'<path d="M1.5 3.5h4l1 2h8v8h-13z" fill="#c0c0c0" stroke="#000"/><path d="M8 7v5M5.5 9.5h5" stroke="#000080" stroke-width="2"/>',
 wm:'<rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#000"/><path d="M4 11l8-6" stroke="#000080" stroke-width="2"/>',
 sign:'<path d="M1 11c2-7 3-8 4-6s0 5 2 3 2-3 3-1 2 2 4-1" fill="none" stroke="#000080" stroke-width="1.5"/><path d="M1 14.5h14" stroke="#000"/>',
+nums:'<rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#000"/><rect x="6" y="10" width="4" height="3" fill="#000080"/>',
 dk:'<rect x="1.5" y="1.5" width="13" height="13" fill="#fff" stroke="#000"/><path d="M2 2h12L2 14z" fill="#000080"/>',
 open:'<path d="M1.5 3.5h4l1 2h8v8h-13z" fill="#c0c0c0" stroke="#000"/>',
 save:'<path d="M1.5 1.5h11l2 2v11h-13z" fill="#000080" stroke="#000"/><path d="M4 2h7v4H4z" fill="#c0c0c0"/><path d="M4 9h8v5H4z" fill="#fff"/>',
@@ -28,7 +29,7 @@ const Z=(c,t)=>`<button class="tb ic1" data-c="${c}" title="${t}">${ic(c)}</butt
 const P=[25,50,75,100,125,150,200,300,400]
 
 export const mount=r=>{
-r.innerHTML=`${B('open','Open','Open PDF')}${B('addm','Add','Add PDFs to this document')}${B('save','Save','Save As')}<i></i>${B('undo','Undo','Undo')}${B('redo','Redo','Redo')}<i></i>${B('rotl','Left','Rotate left')}${B('rotr','Right','Rotate right')}${B('dup','Duplicate','Duplicate pages')}${B('del','Delete','Delete pages')}<i></i>${B('wm','Watermark','Add a watermark')}${B('sign','Sign','Add your signature')}${B('dk','Darken','Make colors dark so it prints without black ink')}<div class="zc">${Z('zout','Zoom out')}<input type="range" min="10" max="400" step="1" value="100">${Z('zin','Zoom in')}<span class="sx"><select><option value="fp">Fit Page</option><option value="fw">Fit Width</option>${P.map(x=>`<option value="${x}">${x}%</option>`).join('')}</select></span></div>`
+r.innerHTML=`${B('open','Open','Open PDF')}${B('addm','Add','Add PDFs to this document')}${B('save','Save','Save As')}<i></i>${B('undo','Undo','Undo')}${B('redo','Redo','Redo')}<i></i>${B('rotl','Left','Rotate left')}${B('rotr','Right','Rotate right')}${B('dup','Duplicate','Duplicate pages')}${B('del','Delete','Delete pages')}<i></i>${B('wm','Watermark','Add a watermark')}${B('sign','Sign','Add your signature')}${B('nums','Numbers','Add page numbers')}${B('dk','Darken','Make colors dark so it prints without black ink')}<div class="zc">${Z('zout','Zoom out')}<input type="range" min="10" max="400" step="1" value="100">${Z('zin','Zoom in')}<span class="sx"><select><option value="fp">Fit Page</option><option value="fw">Fit Width</option>${P.map(x=>`<option value="${x}">${x}%</option>`).join('')}</select></span></div>`
 const sl=r.querySelector('input')
 const se=r.querySelector('select')
 const oc=el('option')

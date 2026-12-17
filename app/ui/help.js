@@ -1,7 +1,7 @@
 import {box} from './dialog.js'
 import {el} from '../util.js'
 
-const VER='1.12.15'
+const VER='1.12.55'
 const K='wmp.welcome'
 const GH='https://github.com/Shubhayu15'
 
@@ -35,6 +35,7 @@ del:'Remove the ticked pages (or the page you are viewing if none are ticked).',
 clrs:'Remove watermarks and signatures from the ticked pages.',
 wm:'Put text or a picture across your pages, like CONFIDENTIAL or a logo.',
 sign:'Draw your signature, then click on the page where it should go.',
+nums:'Number your pages at the top or bottom, in the color you like.',
 dk:'Make colors dark so the page prints even without black ink.',
 zin:'Make the page bigger.',
 zout:'Make the page smaller.',
@@ -63,8 +64,12 @@ const G=`<h4>Getting started</h4>
 <p>Drop more PDFs onto the window to add them. Drop them onto the page list to put them exactly where you let go. You can also use Add, or File, then Insert PDFs After Page.</p>
 <h4>Watermark and signature</h4>
 <p>Open the <b>Stamp</b> tab. Type your text or choose a picture, check the preview, then press the Add button. For a signature press Draw, sign with the mouse, then click on the page where it should go. Press Esc when you are done.</p>
+<h4>Page numbers</h4>
+<p>Open the <b>Numbers</b> tab. Choose a style, click one of the six squares for top or bottom and left, center or right, pick a color, and choose which pages get a number. The preview shows it right away. Numbers follow the page order, so moving pages renumbers them.</p>
 <h4>Printing without black ink</h4>
 <p>Open the <b>Print</b> tab and choose CMY composite. Black text and colors are rebuilt from cyan, magenta and yellow only, so the page still prints when the black cartridge is empty or broken. Try the recipes (Neutral, Cool, Warm, Deep) on a test page and keep the one you like. Darkness makes thin text bolder.</p>
+<h4>Making the file smaller</h4>
+<p>When you press Save, the window shows the original size and what each setting would give you: None, Balanced or Smallest. Pick one, then press Save. Files with big photos shrink the most.</p>
 <h4>Using it like an app</h4>
 <p>Choose Help, then Install App to add Wreck My PDF to your device. After that it opens like any other app and keeps working without an internet connection.</p>
 <h4>Starting over</h4>

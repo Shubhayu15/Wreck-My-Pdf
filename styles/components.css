@@ -107,6 +107,14 @@
 .vs{display:none}
 .vp{touch-action:pan-x pan-y}
 .m-t{display:none}
+.dlg.mid{width:420px}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rd{padding:4px 6px;background:var(--w);box-shadow:var(--d);cursor:default}
+.rd .rn{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.rd small{color:#404040}
+.rd input{flex:none;width:13px;height:13px;margin:0}
+.sv{flex:none;white-space:nowrap}
+.nt{min-height:2.6em;line-height:1.3}
 @media (hover:none){.m-d{display:none}.m-t{display:inline}}
 .df{flex-wrap:wrap}
 .gd{max-height:min(340px,50vh)}
@@ -140,8 +148,8 @@
 .tt{height:28px}
 input[type=checkbox],input[type=radio]{width:22px;height:22px;background-size:contain}
 .tx{padding:5px 8px 5px 4px;gap:8px}
-.tab{padding:9px 12px}
-.tab[aria-selected=true]{padding:11px 14px}
+.tab{padding:9px 7px}
+.tab[aria-selected=true]{padding:11px 9px}
 .g9{grid-template-columns:repeat(3,30px)}
 .g9 button{width:30px;height:30px}
 input[type=range]{height:32px}

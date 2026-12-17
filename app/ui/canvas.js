@@ -2,6 +2,7 @@ import {st,on,go,at,setEff,zoom,sz,fx,show,place} from '../state.js'
 import {draw,stop} from '../core/renderer.js'
 import {unrot} from '../ops/watermark.js'
 import {stamp} from '../ops/index.js'
+import {get,mk} from '../ops/numbers.js'
 
 const K=96/72
 const MAXPX=16e6
@@ -46,6 +47,8 @@ cv.style.height=h+'px'
 
 const extra=p=>{
 const l=st.show?[...p.ops]:[]
+const q=st.show&&!(st.draft&&st.draft.pn)?mk(get(st.ops),st.pages.indexOf(p),st.pages.length,p):null
+if(q)l.push(q)
 if(st.draft)l.push(st.draft)
 const o={st:l}
 const f=st.show?fx():null

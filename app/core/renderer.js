@@ -38,4 +38,4 @@ const r=req('draw',{f:p.f,src:p.src,rot:p.rot,scale,hi,...ex})
 return{id:r.id,p:r.p.then(d=>d.bmp||null)}
 }
 export const stop=id=>{if(w)w.postMessage({t:'stop',id})}
-export const exp=(list,fx,pr)=>req('exp',{list,fx},null,pr).p.then(d=>d.buf)
+export const exp=(list,fx,cl,pr)=>req('exp',{list,fx,cl},null,pr).p.then(d=>d.buf)

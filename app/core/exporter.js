@@ -1,6 +1,15 @@
 import {exp} from './renderer.js'
+import {st} from '../state.js'
+import {get,mk} from '../ops/numbers.js'
 
-export const build=async(pages,fx,pr)=>new Blob([await exp(pages.map(p=>({f:p.f,src:p.src,rot:p.rot,st:p.ops})),fx,pr)],{type:'application/pdf'})
+export const build=async(pages,fx,cl,pr)=>{
+const o=get(st.ops)
+const l=pages.map((p,i)=>{
+const q=mk(o,i,pages.length,p)
+return{f:p.f,src:p.src,rot:p.rot,st:q?[...p.ops,q]:p.ops}
+})
+return new Blob([await exp(l,fx,cl,pr)],{type:'application/pdf'})
+}
 
 export const save=(b,n)=>{
 const u=URL.createObjectURL(b)

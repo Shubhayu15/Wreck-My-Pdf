@@ -2,9 +2,10 @@ import {st,on,at} from '../state.js'
 import {$$,lazy,kb} from '../util.js'
 import * as sp from './stamp.js'
 import * as pp from './print.js'
+import * as np from './numbers.js'
 
 const R=['File','Size','Source files','Pages now','Selected','Edits']
-const TB=['Pages','Stamp','Print','Info']
+const TB=['Pages','Stamp','Numbers','Print','Info']
 let sw
 
 export const show=i=>sw(i)
@@ -19,17 +20,22 @@ r.innerHTML=`<div class="tbs" role="tablist">${TB.map((t,i)=>`<button class="tab
 <section class="gb"><h3>Export</h3><button class="b pri" data-c="save">Save PDF…</button><button class="b" data-c="ext">Extract Selected…</button></section></div>
 <div class="tp" hidden></div>
 <div class="tp" hidden></div>
+<div class="tp" hidden></div>
 <div class="tp" hidden><dl class="dl">${R.map(x=>`<dt>${x}</dt><dd></dd>`).join('')}</dl></div>`
 const tabs=$$('.tab',r)
 const tp=$$('.tp',r)
 const hint=r.querySelector('.hint')
 const dd=$$('dd',r)
 sp.mount(tp[1])
-pp.mount(tp[2])
+np.mount(tp[2])
+pp.mount(tp[3])
 sw=i=>{
 tabs.forEach((x,j)=>x.setAttribute('aria-selected',j===i))
 tp.forEach((x,j)=>{x.hidden=j!==i})
-sp.active(i===1)
+sp.active(false)
+np.active(false)
+if(i===1)sp.active(true)
+if(i===2)np.active(true)
 }
 tabs.forEach((t,i)=>t.addEventListener('click',()=>sw(i)))
 const f=lazy(()=>{

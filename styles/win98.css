@@ -38,8 +38,8 @@ input[type=range]::-moz-range-thumb{width:11px;height:21px;border:0;border-radiu
 .gb{position:relative;margin-top:10px;padding:12px 8px 8px;border:1px solid var(--s);box-shadow:1px 1px var(--w),inset 1px 1px var(--w)}
 .gb>h3{position:absolute;top:-7px;left:6px;padding:0 3px;background:var(--f);font-weight:400}
 .tbs{display:flex;padding-left:2px;position:relative;z-index:1}
-.tab{margin-top:2px;padding:3px 10px;background:var(--f);box-shadow:inset -1px 0 #000,inset 1px 1px #fff,inset -2px 0 #808080,inset 2px 2px #dfdfdf}
-.tab[aria-selected=true]{margin-top:0;margin-bottom:-2px;padding:5px 12px 5px}
+.tab{margin-top:2px;padding:3px 6px;background:var(--f);box-shadow:inset -1px 0 #000,inset 1px 1px #fff,inset -2px 0 #808080,inset 2px 2px #dfdfdf}
+.tab[aria-selected=true]{margin-top:0;margin-bottom:-2px;padding:5px 8px 5px}
 .tab:focus-visible{outline:1px dotted var(--k);outline-offset:-5px}
 .tp{position:relative;padding:8px;background:var(--f);box-shadow:var(--r)}
 .mb{display:flex;padding:1px 2px}

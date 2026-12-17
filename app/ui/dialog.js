@@ -45,32 +45,8 @@ modal(o,d,ok)
 d.querySelector('.df .b').focus()
 })
 
-export const ask=(t,s,v)=>new Promise(ok=>{
-const c=el('div','col')
-const l=el('p')
-const i=el('input','in')
-l.textContent=s
-i.type='text'
-i.value=v
-c.append(l,i)
-const{o,d}=shell(t,[c],['Save','Cancel'])
-const end=modal(o,d,n=>ok(n===0?i.value.trim()||null:null))
-i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();end(0)}})
-i.focus()
-i.setSelectionRange(0,Math.max(0,v.length-4))
-})
-
-export const prog=(t,s)=>{
-const c=el('div','col')
-const p=el('p')
-const b=el('div','pb','<i></i>')
-p.textContent=s
-c.append(p,b)
-const{o}=shell(t,[c],[])
-return{set:(v,x)=>{b.firstChild.style.width=v*100+'%';if(x)p.textContent=x},end:()=>o.remove()}
-}
-
-export const box=(t,nodes,btns,c)=>new Promise(ok=>{
+export const box=(t,nodes,btns,c,fn)=>new Promise(ok=>{
 const{o,d}=shell(t,nodes,btns,c)
 modal(o,d,ok)
+if(fn)fn(d)
 })

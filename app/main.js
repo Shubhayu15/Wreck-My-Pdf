@@ -3,8 +3,9 @@ import {ops,sub} from './ops/index.js'
 import {getFx} from './ops/colorize.js'
 import {read} from './core/loader.js'
 import {close} from './core/renderer.js'
-import {build,save} from './core/exporter.js'
-import {msg,ask,prog} from './ui/dialog.js'
+import {save} from './core/exporter.js'
+import {askSave} from './ui/save.js'
+import {msg} from './ui/dialog.js'
 import {toast} from './ui/toast.js'
 import * as mb from './ui/menubar.js'
 import * as tl from './ui/toolbar.js'
@@ -23,7 +24,6 @@ const fm=$('#fm')
 const has=()=>!!st.doc
 const last=()=>at()>=0&&at()<st.pages.length-1
 const sure=async()=>!st.undo.length||(await msg(T,'Discard your unsaved changes to this document?',['Yes','No'],'w'))===0
-const stage=(v,x)=>x?`Converting pages… ${Math.round(v*100)}%`:v<.2?'Reading source files…':v<.6?'Copying pages…':v<.9?'Adding stamps…':'Writing PDF…'
 let tipped=false
 const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name)
 const fail=(l,b)=>msg(T,`${l}\n${b.join('\n')}`,['OK'],'w')
@@ -69,20 +69,10 @@ if(fs.length>1)await adds(fs.slice(1),()=>st.pages.length)
 }
 
 const out=async(pages,suf)=>{
-const n=await ask('Save As','File name:',base(st.name)+suf+'.pdf')
-if(!n)return
-const name=/\.pdf$/i.test(n)?n:n+'.pdf'
-const fx=getFx(st.ops)
-const p=prog(T,stage(0,fx))
-try{
-const b=await build(pages,fx,v=>p.set(v,stage(v,fx)))
-p.end()
-save(b,name)
-toast(`Saved ${name} (${kb(b.size)})`)
-}catch(e){
-p.end()
-await msg(T,'Could not create the PDF.\n'+e.message,['OK'],'w')
-}
+const r=await askSave(pages,getFx(st.ops),base(st.name)+suf+'.pdf')
+if(!r)return
+save(r.blob,r.name)
+toast(`Saved ${r.name} (${kb(r.blob.size)})`)
 }
 
 let ip=null
@@ -112,7 +102,8 @@ say('Ready')
 },ok:has},
 wm:{run:()=>{vv('pn');pn.show(1)},ok:has},
 sign:{run:()=>{vv('pn');pn.show(1);sp.sign().then(()=>{if(st.place)vv('pv')})},ok:has},
-dk:{run:()=>{vv('pn');pn.show(2)},ok:has},
+nums:{run:()=>{vv('pn');pn.show(2)},ok:has},
+dk:{run:()=>{vv('pn');pn.show(3)},ok:has},
 zin:{run:()=>zoom(st.eff*1.25),ok:has},
 zout:{run:()=>zoom(st.eff/1.25),ok:has},
 z100:{run:()=>zoom(1),ok:has},

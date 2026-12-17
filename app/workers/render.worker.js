@@ -295,6 +295,134 @@ const c=pg.doc.context
 pg.node.wrapContentStreams(c.register(pg.createContentStream(L.pushGraphicsState())),c.register(pg.createContentStream(L.popGraphicsState())))
 }
 
+const SQ=[null,{px:2000,q:.75},{px:1200,q:.5}]
+
+const inf=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
+
+const unp=(u,w,h,c)=>{
+const rb=w*c
+if(u.length<(rb+1)*h)return null
+const o=new Uint8Array(rb*h)
+for(let y=0;y<h;y++){
+const s=y*(rb+1)
+const t=u[s]
+const d=y*rb
+for(let x=0;x<rb;x++){
+const v=u[s+1+x]
+const a=x>=c?o[d+x-c]:0
+const b=y?o[d-rb+x]:0
+const e=x>=c&&y?o[d-rb+x-c]:0
+let r
+if(t===0)r=v
+else if(t===1)r=v+a
+else if(t===2)r=v+b
+else if(t===3)r=v+((a+b)>>1)
+else if(t===4){
+const p=a+b-e
+const pa=Math.abs(p-a)
+const pb=Math.abs(p-b)
+const pc=Math.abs(p-e)
+r=v+(pa<=pb&&pa<=pc?a:pb<=pc?b:e)
+}else return null
+o[d+x]=r&255
+}
+}
+return o
+}
+
+const comps=(L,ctx,cs)=>{
+if(cs===L.PDFName.of('DeviceRGB'))return 3
+if(cs===L.PDFName.of('DeviceGray'))return 1
+if(cs instanceof L.PDFArray&&cs.size()===2&&cs.get(0)===L.PDFName.of('ICCBased')){
+const s=ctx.lookup(cs.get(1))
+const n=s&&s.dict&&s.dict.get(L.PDFName.of('N'))
+const v=n&&n.asNumber?n.asNumber():0
+return v===1||v===3?v:0
+}
+return 0
+}
+
+const dec=async(L,o,w,h,c)=>{
+const N=k=>L.PDFName.of(k)
+const f=o.dict.get(N('Filter'))
+const raw=o.getContents()
+if(f===N('DCTDecode'))return createImageBitmap(new Blob([raw],{type:'image/jpeg'}),{imageOrientation:'none'})
+if(f!==N('FlateDecode'))return null
+let u=await inf(raw)
+const dp=o.dict.get(N('DecodeParms'))
+if(dp instanceof L.PDFDict){
+const g=k=>{const v=dp.get(N(k));return v&&v.asNumber?v.asNumber():null}
+const pr=g('Predictor')||1
+const bp=g('BitsPerComponent')||8
+if(bp!==8)return null
+if(pr>=10){
+if((g('Columns')||1)!==w||(g('Colors')||1)!==c)return null
+u=unp(u,w,h,c)
+if(!u)return null
+}else if(pr!==1)return null
+}else if(dp)return null
+if(u.length<w*h*c)return null
+const id=new ImageData(w,h)
+const d=id.data
+for(let i=0,n=w*h;i<n;i++){
+if(c===3){d[i*4]=u[i*3];d[i*4+1]=u[i*3+1];d[i*4+2]=u[i*3+2]}
+else{d[i*4]=d[i*4+1]=d[i*4+2]=u[i]}
+d[i*4+3]=255
+}
+return createImageBitmap(id)
+}
+
+const squeeze=async(L,n,cl,id)=>{
+const s=SQ[cl]
+const ctx=n.context
+const N=k=>L.PDFName.of(k)
+const all=ctx.enumerateIndirectObjects()
+const used=new Set()
+for(const[,o]of all){
+if(!(o instanceof L.PDFRawStream))continue
+for(const k of['SMask','Mask']){
+const m=o.dict.get(N(k))
+if(m instanceof L.PDFRef)used.add(m.toString())
+}
+}
+let i=0
+for(const[ref,o]of all){
+out({id,pr:.6+.3*++i/all.length})
+if(!(o instanceof L.PDFRawStream)||used.has(ref.toString()))continue
+const d=o.dict
+if(d.get(N('Subtype'))!==N('Image'))continue
+if(d.has(N('Decode'))||d.has(N('Mask'))||d.has(N('ImageMask')))continue
+const bp=d.get(N('BitsPerComponent'))
+if(!bp||bp.asNumber()!==8)continue
+const wn=d.get(N('Width'))
+const hn=d.get(N('Height'))
+if(!wn||!hn)continue
+const w=wn.asNumber()
+const h=hn.asNumber()
+if(w*h>4e7||o.getContents().length<2e4)continue
+const c=comps(L,ctx,d.get(N('ColorSpace')))
+if(!c)continue
+let b=null
+try{b=await dec(L,o,w,h,c)}catch{b=null}
+if(!b)continue
+const k=Math.min(1,s.px/Math.max(w,h))
+const tw=Math.max(1,Math.round(w*k))
+const th=Math.max(1,Math.round(h*k))
+const cv=new OffscreenCanvas(tw,th)
+const g=cv.getContext('2d')
+g.fillStyle='#fff'
+g.fillRect(0,0,tw,th)
+g.drawImage(b,0,0,tw,th)
+b.close()
+const by=new Uint8Array(await(await cv.convertToBlob({type:'image/jpeg',quality:s.q})).arrayBuffer())
+if(by.length>=o.getContents().length*.9)continue
+const nd=ctx.obj({Type:'XObject',Subtype:'Image',Width:tw,Height:th,ColorSpace:'DeviceRGB',BitsPerComponent:8,Filter:'DCTDecode'})
+const sm=d.get(N('SMask'))
+if(sm)nd.set(N('SMask'),sm)
+ctx.assign(ref,L.PDFRawStream.of(nd,by))
+}
+}
+
 const vexp=async(L,d)=>{
 const n=await L.PDFDocument.create()
 const by=new Map()
@@ -322,8 +450,9 @@ if(p.st.length){
 bal(L,pg)
 await vstamp(L,n,pg,r0,p.st,C)
 }
-if(i%10===9)out({id:d.id,pr:.6+.3*i/pages.length})
+if(i%10===9)out({id:d.id,pr:.5+.1*i/pages.length})
 }
+if(d.cl)await squeeze(L,n,d.cl,d.id)
 return n
 }
 
@@ -336,7 +465,7 @@ const q=d.list[i]
 const o=docs.get(q.f)
 const p=await o.doc.getPage(q.src+1)
 const vf=p.getViewport({scale:1,rotation:(p.rotate+q.rot)%360})
-let sc=fx.dpi/72
+let sc=(d.cl?Math.min(fx.dpi,[0,200,150][d.cl]):fx.dpi)/72
 const px=vf.width*vf.height*sc*sc
 if(px>6e7)sc*=Math.sqrt(6e7/px)
 const r=await rend(p,q.rot,sc,q.st,true,null)
